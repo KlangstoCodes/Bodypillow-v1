@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nico Robin Body Pillow Dating Sim</title>
+  <style>
+    :root {
+      --bg: #13111c;
+      --panel: rgba(19, 17, 28, 0.82);
+      --panel-strong: rgba(19, 17, 28, 0.94);
+      --text: #f7f1ff;
+      --muted: #d6c6f4;
+      --accent: #ff79c6;
+      --accent-2: #8be9fd;
+      --choice-bg: rgba(255,255,255,0.08);
+      --choice-hover: rgba(255,255,255,0.16);
+      --border: rgba(255,255,255,0.18);
+      --shadow: 0 24px 64px rgba(0,0,0,0.38);
+      --radius: 24px;
+      --font-ui: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-story: "Trebuchet MS", "Avenir Next", var(--font-ui);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: var(--bg);
+      font-family: var(--font-ui);
+      overflow: hidden;
+    }
+
+    .app {
+      position: relative;
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transition: background-image 400ms ease, background 400ms ease;
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to bottom, rgba(7, 7, 12, 0.22) 0%, rgba(7, 7, 12, 0.45) 45%, rgba(7, 7, 12, 0.72) 100%);
+      pointer-events: none;
+    }
+
+    .hud {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 20px 24px 0;
+      gap: 16px;
+    }
+
+    .badge {
+      background: rgba(15, 12, 23, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 16px;
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      font-size: 14px;
+      letter-spacing: 0.02em;
+    }
+
+    .stage {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(260px, 420px) 1fr;
+      align-items: end;
+      gap: 24px;
+      padding: 24px 24px 8px;
+    }
+
+    .character-wrap {
+      display: flex;
+      align-items: end;
+      justify-content: center;
+      min-height: 48vh;
+    }
+
+    .character-card {
+      width: min(92%, 360px);
+      aspect-ratio: 2 / 5;
+      border-radius: 28px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.04)),
+        linear-gradient(135deg, rgba(255,121,198,0.35), rgba(139,233,253,0.18)),
+        rgba(255,255,255,0.05);
+      box-shadow: var(--shadow);
+      display: grid;
+      place-items: end center;
+      padding: 16px;
+    }
+
+    .character-card.has-image {
+      background-size: cover;
+      background-position: center;
+    }
+
+    .character-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(255,255,255,0.35), transparent 28%),
+        linear-gradient(to bottom, transparent 44%, rgba(0,0,0,0.38) 100%);
+      pointer-events: none;
+    }
+
+    .character-fallback {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 18px;
+      font-family: var(--font-story);
+    }
+
+    .character-fallback .title {
+      font-size: clamp(1.6rem, 2vw, 2.2rem);
+      font-weight: 800;
+      line-height: 1.05;
+      margin-bottom: 10px;
+      text-shadow: 0 4px 14px rgba(0,0,0,0.36);
+    }
+
+    .character-fallback .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 220px;
+    }
+
+    .body-pillow-shape {
+      width: 82%;
+      height: 88%;
+      border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.4);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0.12)),
+        rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      box-shadow: inset 0 0 22px rgba(255,255,255,0.12);
+      backdrop-filter: blur(4px);
+    }
+
+    .veil {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 68%;
+      height: 62%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.78), rgba(255,255,255,0.10));
+      clip-path: polygon(22% 0%, 100% 0%, 82% 100%, 0% 84%);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .gown {
+      position: absolute;
+      bottom: 0;
+      left: 8%;
+      right: 8%;
+      height: 24%;
+      border-radius: 28px 28px 0 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.88), rgba(255,255,255,0.34));
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    .story-panel {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      min-height: 36vh;
+    }
+
+    .scene-card {
+      width: min(100%, 880px);
+      padding: 20px;
+      border-radius: 28px;
+      border: 1px solid var(--border);
+      background: rgba(18, 14, 28, 0.34);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+    }
+
+    .scene-title {
+      margin: 0 0 8px;
+      font-size: clamp(1.3rem, 2vw, 1.9rem);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .scene-setting {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .dialogue-area {
+      position: relative;
+      z-index: 2;
+      padding: 0 24px 24px;
+    }
+
+    .dialogue-card {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+    }
+
+    .dialogue-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: center;
+      padding: 18px 22px 0;
+      flex-wrap: wrap;
+    }
+
+    .speaker {
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: white;
+    }
+
+    .progress {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .dialogue-text {
+      padding: 14px 22px 18px;
+      min-height: 124px;
+      font-family: var(--font-story);
+      font-size: clamp(1.02rem, 1.4vw, 1.18rem);
+      line-height: 1.72;
+      white-space: pre-line;
+    }
+
+    .actions {
+      padding: 0 18px 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .choices {
+      display: grid;
+      gap: 12px;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--choice-bg);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 16px 18px;
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+    }
+
+    button:hover, button:focus-visible {
+      background: var(--choice-hover);
+      border-color: rgba(255,255,255,0.3);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .continue-btn {
+      background: linear-gradient(135deg, rgba(255,121,198,0.3), rgba(139,233,253,0.22));
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 0.92rem;
+      padding: 0 22px 20px;
+    }
+
+    .footer {
+      position: absolute;
+      right: 24px;
+      bottom: 18px;
+      z-index: 2;
+      font-size: 12px;
+      color: rgba(255,255,255,0.68);
+      background: rgba(12, 10, 18, 0.52);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 8px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+    }
+
+    @media (max-width: 900px) {
+      .stage {
+        grid-template-columns: 1fr;
+        padding-top: 10px;
+      }
+
+      .story-panel {
+        min-height: auto;
+      }
+
+      .character-wrap {
+        min-height: 32vh;
+      }
+
+      .character-card {
+        width: min(72vw, 320px);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .hud, .dialogue-area, .stage {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .dialogue-text {
+        min-height: 148px;
+      }
+
+      .footer {
+        right: 14px;
+        bottom: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app"></div>
+
+  <script>
+    /**
+     * Nico Robin Body Pillow Dating Sim
+     * Single-file prototype for a lightweight browser-based visual novel.
+     *
+     * HOW TO USE:
+     * 1) Save this file as index.html
+     * 2) Open it in a browser
+     * 3) Replace ASSETS URLs below when you have real images
+     * 4) Push to GitHub and deploy with GitHub Pages
+     */
+
+    const ASSETS = {
+      characterImage: "./assets/nico.jpeg", // Example: "./assets/nico-robin-pillow.png"
+      backgrounds: {
+        comicStore: "./assets/comicstore.png",
+        restaurant: "./assets/restaurant.png",
+        bedroomMessy: "./assets/dirtyroom.png",
+        bedroomNeat: "./assets/cleanroom.png",
+        office: "./assets/comicstore.png"
+      }
+    };
+
+    const STATE = {
+      affection: 0,
+      sceneId: "scene1",
+      lineIndex: 0,
+      awaitingChoice: false,
+      gameOver: false,
+      history: []
+    };
+
+    const SPEAKER = "Inner Monologue";
+
+    const SCENES = {
+      scene1: {
+        title: "Volume One: Aisle of Fate",
+        setting: "Japanese comic store",
+        backgroundKey: "comicStore",
+        mood: "store",
+        lines: [
+          "Another shift. Another fluorescent day in the shrine of laminated fandom.",
+          "You drag yourself past acrylic keychains, scale figures, and manga sealed in plastic like sacred texts nobody can truly afford.",
+          "Then you see her.",
+          "A full-sized Nico Robin body pillow stands in a place of honor, serene and impossible, as though destiny personally arranged the shelf planogram.",
+          "The world goes so quiet it feels disrespectful to breathe."
+        ],
+        choice: {
+          prompt: "How do you approach?",
+          options: [
+            {
+              label: "Approach reverently, as though standing before a life-altering miracle.",
+              nextScene: "scene2",
+              score: 0,
+              note: "You choose solemn devotion over immediate self-sabotage."
+            },
+            {
+              label: "Make a weird joke out loud because sincerity scares you.",
+              nextScene: "ending_fail_fast",
+              score: 0,
+              note: "A stranger hears you. So does fate."
+            }
+          ]
+        }
+      },
+
+      scene2: {
+        title: "Reservation for Two",
+        setting: "Fancy white-cloth restaurant",
+        backgroundKey: "restaurant",
+        mood: "restaurant",
+        lines: [
+          "The evening unfolds with an inevitability that would concern a therapist.",
+          "Now she sits across from you at a table draped in white linen, upright in a velvet-backed chair while a waiter in a tuxedo appears with elegant patience.",
+          "\"Good evening,\" he says, somehow refusing to acknowledge the metaphysical stakes of the moment.",
+          "You look at the menu. Then at her. Then at the menu again.",
+          "Silence fills the candlelight. You interpret it as trust."
+        ],
+        choice: {
+          prompt: "What do you do when the waiter takes the order?",
+          options: [
+            {
+              label: "Order thoughtfully for both of you, with total conviction.",
+              nextScene: "scene3",
+              score: 2,
+              note: "Confidence, for once, looks almost dignified on you."
+            },
+            {
+              label: "Order only for yourself and leave her out of it.",
+              nextScene: "scene3",
+              score: -2,
+              note: "The silence feels colder now. Or maybe that is just the air conditioning."
+            }
+          ]
+        }
+      },
+
+      scene3: {
+        title: "The Home Date Arc",
+        setting: "Dirty, weeby bedroom",
+        backgroundKey: "bedroomMessy",
+        mood: "bedroom",
+        lines: [
+          "Back in your bedroom, the atmosphere is intimate in the way only dim LEDs, unopened mail, and a strategically draped hoodie can be.",
+          "Posters crowd the walls. Figures line the desk. A laundry chair presides over the room like a corrupt magistrate.",
+          "You place the pillow carefully where the lighting is most flattering.",
+          "This is not ideal. But it is honest.",
+          "A playlist waits with trembling, algorithmic possibility."
+        ],
+        choice: {
+          prompt: "What music do you put on?",
+          options: [
+            {
+              label: "Fleetwood Mac. Earnest, dramatic, adult.",
+              nextScene: "scene4",
+              score: 2,
+              note: "Tonight briefly acquires the emotional texture of cinema."
+            },
+            {
+              label: "K-pop at a volume that makes subtlety impossible.",
+              nextScene: "scene4",
+              score: -2,
+              note: "The mood does not survive the bass drop."
+            }
+          ]
+        }
+      },
+
+      scene4: {
+        title: "Confessions in Poor Lighting",
+        setting: "Dirty, weeby bedroom",
+        backgroundKey: "bedroomMessy",
+        mood: "bedroom",
+        lines: [
+          "The music settles into the room. So do your thoughts.",
+          "She does not speak. She has never spoken. But the silence is so complete that it begins to resemble attention.",
+          "You realize every moment tonight has been one-sided, and yet somehow not empty.",
+          "Maybe what you are really afraid of is not being ridiculous. Maybe it is being known."
+        ],
+        choice: {
+          prompt: "How do you handle the conversation?",
+          options: [
+            {
+              label: "Talk about yourself honestly and be vulnerable for once.",
+              nextScene: "scene5",
+              score: 2,
+              note: "You hear your own sincerity and do not immediately flee from it."
+            },
+            {
+              label: "Launch into an incel rant and call it brutal honesty.",
+              nextScene: "scene5",
+              score: -2,
+              note: "The room feels spiritually smaller."
+            }
+          ]
+        }
+      },
+
+      scene5: {
+        title: "The Final Test of Vibes",
+        setting: "Dirty, weeby bedroom",
+        backgroundKey: "bedroomMessy",
+        mood: "bedroom",
+        lines: [
+          "The hour grows late. The room is quiet except for the small electric hum of your life continuing around you.",
+          "You look at her and, for the first time all night, understand the actual terms of the relationship.",
+          "She is a pillow. She has always been a pillow.",
+          "Whatever happens next will say much more about you than it does about her."
+        ],
+        choice: {
+          prompt: "What do you do?",
+          options: [
+            {
+              label: "Treat the moment with weird but genuine respect.",
+              nextScene: "resolveEnding",
+              score: 2,
+              note: "Against all expectation, restraint becomes romance."
+            },
+            {
+              label: "Become deeply unhinged in a way no soundtrack can redeem.",
+              nextScene: "resolveEnding",
+              score: -2,
+              note: "History will not remember this kindly."
+            }
+          ]
+        }
+      },
+
+      ending_fail_fast: {
+        title: "Ending 1: Somebody Else Bought Her",
+        setting: "Back at work the next day",
+        backgroundKey: "office",
+        mood: "office",
+        lines: [
+          "You come in the next morning rehearsing a better version of yourself.",
+          "But the shelf is empty.",
+          "A coworker mentions that somebody bought the Nico Robin body pillow right before closing.",
+          "You stand there in the buzzing retail light, punished less by fate than by your own inability to act normal when it mattered.",
+          "Some love stories end before the receipt prints."
+        ],
+        ending: true
+      },
+
+      ending_low: {
+        title: "Ending 2: The Silence Changes",
+        setting: "Work, sometime later",
+        backgroundKey: "office",
+        mood: "office",
+        lines: [
+          "You go to work with the strange, sinking certainty that something has ended.",
+          "The pillow is still in your room. Still immaculate. Still present.",
+          "But whatever warmth you thought you felt in the silence is gone now.",
+          "You replay the night in your head until memory becomes self-indictment.",
+          "At some point, you stop pretending she is still responding."
+        ],
+        ending: true
+      },
+
+      ending_good: {
+        title: "Ending 3: Till Compression Zipper Do Us Part",
+        setting: "Bedroom, now cleaner and almost respectable",
+        backgroundKey: "bedroomNeat",
+        mood: "wedding",
+        lines: [
+          "Time passes. Miraculously, your room improves with it.",
+          "The posters are straighter. The floor is visible. The energy drink cans have been exiled from civilized society.",
+          "A wedding veil rests over the pillow. A tiny dress has been arranged with ceremonial seriousness.",
+          "You exchange vows into the shimmering quiet and, for once in your life, your intensity lands somewhere that feels almost pure.",
+          "It is absurd. It is sincere. It is, in its own cursed way, a happy ending."
+        ],
+        ending: true
+      }
+    };
+
+    function resolveBackground(scene) {
+      const key = scene.backgroundKey;
+      const imageUrl = ASSETS.backgrounds[key];
+
+      if (imageUrl) {
+        return `linear-gradient(to bottom, rgba(7,7,12,0.10), rgba(7,7,12,0.18)), url('${imageUrl}')`;
+      }
+
+      switch (scene.mood) {
+        case "store":
+          return `
+            radial-gradient(circle at 15% 20%, rgba(255, 208, 112, 0.22), transparent 30%),
+            radial-gradient(circle at 85% 30%, rgba(139, 233, 253, 0.18), transparent 28%),
+            linear-gradient(135deg, #41315e 0%, #1f203f 52%, #111320 100%)
+          `;
+        case "restaurant":
+          return `
+            radial-gradient(circle at 50% 20%, rgba(255, 223, 186, 0.24), transparent 24%),
+            linear-gradient(180deg, rgba(82, 33, 47, 0.55) 0%, rgba(48, 18, 34, 0.75) 42%, rgba(18, 10, 22, 1) 100%)
+          `;
+        case "wedding":
+          return `
+            radial-gradient(circle at 52% 18%, rgba(255,255,255,0.26), transparent 22%),
+            radial-gradient(circle at 80% 20%, rgba(255,121,198,0.18), transparent 24%),
+            linear-gradient(135deg, #5b3a73 0%, #262f4f 52%, #131420 100%)
+          `;
+        case "office":
+          return `
+            linear-gradient(180deg, rgba(169, 193, 212, 0.10), rgba(169, 193, 212, 0.02)),
+            linear-gradient(135deg, #41516b 0%, #273241 48%, #121722 100%)
+          `;
+        case "bedroom":
+        default:
+          return `
+            radial-gradient(circle at 18% 18%, rgba(255, 121, 198, 0.18), transparent 26%),
+            radial-gradient(circle at 78% 24%, rgba(139, 233, 253, 0.14), transparent 22%),
+            linear-gradient(135deg, #4b2b5d 0%, #25223e 52%, #12131f 100%)
+          `;
+      }
+    }
+
+    function clampAffection(value) {
+      return Math.max(-2, Math.min(10, value));
+    }
+
+    function getCurrentScene() {
+      return SCENES[STATE.sceneId];
+    }
+
+    function getCurrentLine(scene) {
+      return scene.lines[STATE.lineIndex];
+    }
+
+    function shouldShowChoice(scene) {
+      return !scene.ending && STATE.lineIndex >= scene.lines.length && Boolean(scene.choice);
+    }
+
+    function resolveEnding() {
+      STATE.sceneId = STATE.affection >= 7 ? "ending_good" : "ending_low";
+      STATE.lineIndex = 0;
+      STATE.awaitingChoice = false;
+    }
+
+    function choose(option) {
+      if (STATE.gameOver) return;
+      STATE.affection = clampAffection(STATE.affection + (option.score || 0));
+      STATE.history.push({
+        sceneId: STATE.sceneId,
+        label: option.label,
+        scoreDelta: option.score || 0
+      });
+
+      if (option.nextScene === "resolveEnding") {
+        resolveEnding();
+      } else {
+        STATE.sceneId = option.nextScene;
+        STATE.lineIndex = 0;
+        STATE.awaitingChoice = false;
+      }
+
+      render();
+    }
+
+    function continueStory() {
+      const scene = getCurrentScene();
+
+      if (STATE.gameOver) {
+        restart();
+        return;
+      }
+
+      if (STATE.lineIndex < scene.lines.length) {
+        STATE.lineIndex += 1;
+      } else if (scene.ending) {
+        STATE.gameOver = true;
+      }
+
+      render();
+    }
+
+    function restart() {
+      STATE.affection = 0;
+      STATE.sceneId = "scene1";
+      STATE.lineIndex = 0;
+      STATE.awaitingChoice = false;
+      STATE.gameOver = false;
+      STATE.history = [];
+      render();
+    }
+
+    function renderCharacter(scene) {
+      const hasImage = Boolean(ASSETS.characterImage);
+      const isWedding = scene.mood === "wedding";
+
+      return `
+        <div class="character-wrap">
+          <div class="character-card ${hasImage ? "has-image" : ""}" ${hasImage ? `style="background-image: url('${ASSETS.characterImage}');"` : ""}>
+            ${!hasImage ? `
+              <div class="character-fallback">
+                <div class="body-pillow-shape">
+                  <div>
+                    <div class="title">Nico Robin<br>Body Pillow</div>
+                    <div class="subtitle">Static. Silent. Emotionally devastating.</div>
+                  </div>
+                </div>
+              </div>
+            ` : ""}
+            ${isWedding ? `<div class="veil"></div><div class="gown"></div>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderChoices(scene) {
+      if (!shouldShowChoice(scene)) return "";
+
+      const buttons = scene.choice.options.map((option, index) => `
+        <button type="button" data-choice-index="${index}">
+          ${option.label}
+        </button>
+      `).join("");
+
+      return `
+        <div class="choices">
+          ${buttons}
+        </div>
+        <div class="note">${scene.choice.prompt}</div>
+      `;
+    }
+
+    function renderContinue(scene) {
+      if (shouldShowChoice(scene)) return "";
+      const label = scene.ending
+        ? (STATE.gameOver ? "Play Again" : "Continue")
+        : "Continue";
+      return `<button type="button" class="continue-btn" id="continueBtn">${label}</button>`;
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      const scene = getCurrentScene();
+      const line = getCurrentLine(scene);
+      const background = resolveBackground(scene);
+      const shownLine = line || "";
+
+      app.style.background = background;
+      app.innerHTML = `
+        <div class="hud">
+          <div class="badge">Affection: <strong>${STATE.affection}</strong></div>
+          <div class="badge">${scene.ending ? "Ending" : scene.title}</div>
+        </div>
+
+        <section class="stage">
+          ${renderCharacter(scene)}
+          <div class="story-panel">
+            <div class="scene-card">
+              <h1 class="scene-title">${scene.title}</h1>
+              <p class="scene-setting">${scene.setting}</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="dialogue-area">
+          <div class="dialogue-card">
+            <div class="dialogue-top">
+              <div class="speaker">${SPEAKER}</div>
+              <div class="progress">${Math.min(STATE.lineIndex, scene.lines.length)} / ${scene.lines.length} lines</div>
+            </div>
+
+            <div class="dialogue-text">${shownLine}</div>
+
+            <div class="actions">
+              ${renderChoices(scene)}
+              ${renderContinue(scene)}
+            </div>
+
+            <div class="note">
+              The pillow never speaks. Every “response” is implied, imagined, or projected by the player.
+            </div>
+          </div>
+        </section>
+
+        <div class="footer">Single-file prototype • HTML / CSS / JS</div>
+      `;
+
+      const continueBtn = document.getElementById("continueBtn");
+      if (continueBtn) {
+        continueBtn.addEventListener("click", continueStory);
+      }
+
+      document.querySelectorAll("[data-choice-index]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const sceneNow = getCurrentScene();
+          const choiceIndex = Number(button.getAttribute("data-choice-index"));
+          choose(sceneNow.choice.options[choiceIndex]);
+        });
+      });
+    }
+
+    window.addEventListener("keydown", (event) => {
+      const scene = getCurrentScene();
+
+      if (event.key === "Enter" || event.key === " ") {
+        if (!shouldShowChoice(scene)) {
+          event.preventDefault();
+          continueStory();
+        }
+      }
+
+      if (shouldShowChoice(scene)) {
+        if (event.key === "1") choose(scene.choice.options[0]);
+        if (event.key === "2") choose(scene.choice.options[1]);
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

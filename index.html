@@ -77,10 +77,9 @@
     .stage {
       position: relative;
       z-index: 1;
-      display: grid;
-      grid-template-columns: minmax(260px, 420px) 1fr;
+      display: flex;
+      justify-content: center;
       align-items: end;
-      gap: 24px;
       padding: 24px 24px 8px;
     }
 
@@ -89,6 +88,7 @@
       align-items: end;
       justify-content: center;
       min-height: 48vh;
+      width: 100%;
     }
 
     .character-card {
@@ -185,36 +185,6 @@
       background: linear-gradient(180deg, rgba(255,255,255,0.88), rgba(255,255,255,0.34));
       opacity: 0.92;
       pointer-events: none;
-    }
-
-    .story-panel {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      min-height: 36vh;
-    }
-
-    .scene-card {
-      width: min(100%, 880px);
-      padding: 20px;
-      border-radius: 28px;
-      border: 1px solid var(--border);
-      background: rgba(18, 14, 28, 0.34);
-      backdrop-filter: blur(10px);
-      box-shadow: var(--shadow);
-    }
-
-    .scene-title {
-      margin: 0 0 8px;
-      font-size: clamp(1.3rem, 2vw, 1.9rem);
-      font-weight: 800;
-      letter-spacing: 0.01em;
-    }
-
-    .scene-setting {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.98rem;
     }
 
     .dialogue-area {
@@ -322,12 +292,7 @@
 
     @media (max-width: 900px) {
       .stage {
-        grid-template-columns: 1fr;
         padding-top: 10px;
-      }
-
-      .story-panel {
-        min-height: auto;
       }
 
       .character-wrap {
@@ -371,7 +336,7 @@
      * 4) Push to GitHub and deploy with GitHub Pages
      */
 
-    const ASSETS = {
+const ASSETS = {
       characterImage: "./assets/nico.jpeg", // Example: "./assets/nico-robin-pillow.png"
       backgrounds: {
         comicStore: "./assets/comicstore.png",
@@ -381,6 +346,7 @@
         office: "./assets/comicstore.png"
       }
     };
+
 
     const STATE = {
       affection: 0,
@@ -703,7 +669,18 @@
       render();
     }
 
+    function shouldShowCharacter(scene) {
+      if (scene.title === "Volume One: Aisle of Fate" && STATE.lineIndex < 3) {
+        return false;
+      }
+      return true;
+    }
+
     function renderCharacter(scene) {
+      if (!shouldShowCharacter(scene)) {
+        return `<div class="character-wrap"></div>`;
+      }
+
       const hasImage = Boolean(ASSETS.characterImage);
       const isWedding = scene.mood === "wedding";
 
@@ -767,12 +744,6 @@
 
         <section class="stage">
           ${renderCharacter(scene)}
-          <div class="story-panel">
-            <div class="scene-card">
-              <h1 class="scene-title">${scene.title}</h1>
-              <p class="scene-setting">${scene.setting}</p>
-            </div>
-          </div>
         </section>
 
         <section class="dialogue-area">
@@ -789,9 +760,6 @@
               ${renderContinue(scene)}
             </div>
 
-            <div class="note">
-              The pillow never speaks. Every “response” is implied, imagined, or projected by the player.
-            </div>
           </div>
         </section>
 

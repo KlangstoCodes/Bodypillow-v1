@@ -377,18 +377,45 @@ const ASSETS = {
           options: [
             {
               label: "Approach reverently, as though standing before a life-altering miracle.",
-              nextScene: "scene2",
               score: 0,
-              note: "You choose solemn devotion over immediate self-sabotage."
+              nextScene: "scene2_transition",
+              responseLines: [
+                "You straighten instinctively and step closer with the solemnity of a man entering a cathedral.",
+                "\"I don't know what kind of cosmic event led me to this exact shelf at this exact moment,\" you say out loud, voice low and sincere, \"but I respect it.\"",
+                "The pillow says nothing.",
+                "\"...\"",
+                "You take the silence not as rejection, but as composure. Her stillness has standards. You decide to rise to meet them."
+              ]
             },
             {
               label: "Make a weird joke out loud because sincerity scares you.",
-              nextScene: "ending_fail_fast",
               score: 0,
-              note: "A stranger hears you. So does fate."
+              nextScene: "ending_fail_fast",
+              responseLines: [
+                "You panic under the weight of your own feelings and hear yourself joke before your soul can stop you.",
+                "\"Haha, wow, imagine marrying one of these,\" you blurt, in the exact tone of a man absolutely capable of doing that.",
+                "The pillow says nothing.",
+                "\"...\"",
+                "You laugh weakly, then immediately feel the silence harden around you. Somehow her refusal to dignify the moment makes you feel smaller."
+              ]
             }
           ]
         }
+      },
+
+      scene2_transition: {
+        title: "Interlude: An Evening Unfolds",
+        setting: "Between the store and the date",
+        backgroundKey: "comicStore",
+        mood: "store",
+        lines: [
+          "You buy the pillow with the solemn concentration of a man signing a life-changing legal document.",
+          "The cashier does not comment. This mercy only deepens the gravity of the occasion.",
+          "Outside, dusk spills gold across the street. You glance at her in the bag, then back at the city.",
+          "There are moments in life when a man either goes home quietly or commits to the bit with terrifying purity.",
+          "Tonight, you choose the latter."
+        ],
+        nextScene: "scene2"
       },
 
       scene2: {
@@ -397,7 +424,6 @@ const ASSETS = {
         backgroundKey: "restaurant",
         mood: "restaurant",
         lines: [
-          "The evening unfolds with an inevitability that would concern a therapist.",
           "Now she sits across from you at a table draped in white linen, upright in a velvet-backed chair while a waiter in a tuxedo appears with elegant patience.",
           "\"Good evening,\" he says, somehow refusing to acknowledge the metaphysical stakes of the moment.",
           "You look at the menu. Then at her. Then at the menu again.",
@@ -408,18 +434,45 @@ const ASSETS = {
           options: [
             {
               label: "Order thoughtfully for both of you, with total conviction.",
-              nextScene: "scene3",
               score: 2,
-              note: "Confidence, for once, looks almost dignified on you."
+              nextScene: "scene3_transition",
+              responseLines: [
+                "You place a steadying hand over the menu, having reached a terrible and magnificent clarity.",
+                "\"She'll have the sea bass,\" you say, composed now, almost elegant. \"And sparkling water. No lemon. She deserves precision.\"",
+                "The pillow says nothing.",
+                "\"...\"",
+                "You nod as if she has affirmed your instincts. \"I knew you'd want something refined,\" you murmur, suddenly warmed by the feeling of being understood."
+              ]
             },
             {
               label: "Order only for yourself and leave her out of it.",
-              nextScene: "scene3",
               score: -2,
-              note: "The silence feels colder now. Or maybe that is just the air conditioning."
+              nextScene: "scene3_transition",
+              responseLines: [
+                "You look away from her when the waiter arrives, suddenly embarrassed by the whole premise now that another human is involved.",
+                "\"Just the steak for me,\" you say quickly, as though minimizing the conversation will minimize your own weirdness.",
+                "The pillow says nothing.",
+                "\"...\"",
+                "You clear your throat. \"Right. Of course. You probably noticed that,\" you mumble, reading her silence as disappointment you very much earned."
+              ]
             }
           ]
         }
+      },
+
+      scene3_transition: {
+        title: "Interlude: The Ride Home",
+        setting: "Between the restaurant and the bedroom",
+        backgroundKey: "restaurant",
+        mood: "restaurant",
+        lines: [
+          "The date ends with the peculiar dignity of a dream nobody else would admit to having.",
+          "On the ride home, city lights pass over the window in long, romantic streaks while you steal glances at her as though she might suddenly become less composed.",
+          "She does not.",
+          "By the time you reach your apartment, your chest carries that dangerous mix of hope, projection, and terrible certainty that usually precedes a life decision.",
+          "You unlock the door and let the night deepen."
+        ],
+        nextScene: "scene3"
       },
 
       scene3: {
@@ -439,18 +492,45 @@ const ASSETS = {
           options: [
             {
               label: "Fleetwood Mac. Earnest, dramatic, adult.",
-              nextScene: "scene4",
               score: 2,
-              note: "Tonight briefly acquires the emotional texture of cinema."
+              nextScene: "scene4_transition",
+              responseLines: [
+                "You scroll past chaos and irony and, for once, choose taste.",
+                "\"Something classic,\" you say, putting on Fleetwood Mac with the gravity of a man trying to become better in real time.",
+                "The pillow says nothing.",
+                "\"...\"",
+                "You allow yourself a small smile. \"Yeah,\" you whisper, as if she approved. \"I thought you'd appreciate emotional maturity.\""
+              ]
             },
             {
               label: "K-pop at a volume that makes subtlety impossible.",
-              nextScene: "scene4",
               score: -2,
-              note: "The mood does not survive the bass drop."
+              nextScene: "scene4_transition",
+              responseLines: [
+                "You choose spectacle over atmosphere because silence has begun to frighten you.",
+                "\"Let's keep it fun,\" you announce, blasting K-pop loud enough to flatten any chance at intimacy.",
+                "The pillow says nothing.",
+                "\"...\"",
+                "You wince. \"Okay, wow. Tough crowd,\" you mutter, instantly convinced her silence now carries judgment."
+              ]
             }
           ]
         }
+      },
+
+      scene4_transition: {
+        title: "Interlude: The Mood Settles",
+        setting: "Bedroom, later that night",
+        backgroundKey: "bedroomMessy",
+        mood: "bedroom",
+        lines: [
+          "The music fills the room and, with it, the illusion that the evening has become something tender and irreversible.",
+          "You tidy one embarrassing corner out of sheer instinct, as if a single act of effort might revise your entire personal history.",
+          "The room softens. So do you.",
+          "At some point the performance drops away, leaving only the fact that you desperately want to be seen, even if the witness is made of fabric and impossible longing.",
+          "You sit down across from her and decide to talk for real."
+        ],
+        nextScene: "scene4"
       },
 
       scene4: {
@@ -469,18 +549,45 @@ const ASSETS = {
           options: [
             {
               label: "Talk about yourself honestly and be vulnerable for once.",
-              nextScene: "scene5",
               score: 2,
-              note: "You hear your own sincerity and do not immediately flee from it."
+              nextScene: "scene5_transition",
+              responseLines: [
+                "You exhale and let the persona slip, if only for a minute.",
+                "\"I joke a lot because otherwise I'd have to admit how lonely I actually am,\" you say quietly. \"And I think I'm tired of doing that.\"",
+                "The pillow says nothing.",
+                "\"...\"",
+                "You swallow hard and nod to yourself. \"Yeah,\" you say, taking her silence as permission. \"Thank you for listening.\""
+              ]
             },
             {
               label: "Launch into an incel rant and call it brutal honesty.",
-              nextScene: "scene5",
               score: -2,
-              note: "The room feels spiritually smaller."
+              nextScene: "scene5_transition",
+              responseLines: [
+                "You feel the danger of sincerity and swerve toward resentment instead.",
+                "\"People are fake, society is broken, women don't appreciate nice guys,\" you declare, giving bitterness the shape of philosophy.",
+                "The pillow says nothing.",
+                "\"...\"",
+                "Even you hear how ugly it sounds in the quiet that follows. \"Right,\" you mutter. \"That probably didn't impress you.\""
+              ]
             }
           ]
         }
+      },
+
+      scene5_transition: {
+        title: "Interlude: What This Means",
+        setting: "Bedroom, very late",
+        backgroundKey: "bedroomMessy",
+        mood: "bedroom",
+        lines: [
+          "The room grows quieter still, until even the LEDs seem to hum more softly.",
+          "For the first time all night, you stop narrating yourself and simply sit in the consequences of what kind of person this evening has revealed.",
+          "There is no audience now. No joke to hide inside. Only the choice between tenderness and collapse.",
+          "You look at her and understand that whatever happens next will say more about you than about the impossible object of your affection.",
+          "The hour asks you, very plainly, to decide."
+        ],
+        nextScene: "scene5"
       },
 
       scene5: {
@@ -499,15 +606,27 @@ const ASSETS = {
           options: [
             {
               label: "Treat the moment with weird but genuine respect.",
-              nextScene: "resolveEnding",
               score: 2,
-              note: "Against all expectation, restraint becomes romance."
+              nextScene: "resolveEnding",
+              responseLines: [
+                "You adjust her carefully, almost ceremonially, and take a step back instead of turning the night into something crude.",
+                "\"I know this is insane,\" you say softly, \"but I'd rather be sincere than disgusting.\"",
+                "The pillow says nothing.",
+                "\"...\"",
+                "You smile with tired relief. \"Yeah,\" you say. \"I think that's the right answer too.\""
+              ]
             },
             {
               label: "Become deeply unhinged in a way no soundtrack can redeem.",
-              nextScene: "resolveEnding",
               score: -2,
-              note: "History will not remember this kindly."
+              nextScene: "resolveEnding",
+              responseLines: [
+                "You abandon dignity at the finish line and let impulse drag the evening into a spiritual ditch.",
+                "\"Well,\" you announce to nobody worth impressing, \"love makes fools of us all.\"",
+                "The pillow says nothing.",
+                "\"...\"",
+                "Something in that silence finally lands as condemnation. For once, you do not have a comeback."
+              ]
             }
           ]
         }
@@ -654,6 +773,9 @@ const ASSETS = {
         STATE.lineIndex += 1;
       } else if (scene.ending) {
         STATE.gameOver = true;
+      } else if (scene.nextScene) {
+        STATE.sceneId = scene.nextScene;
+        STATE.lineIndex = 0;
       }
 
       render();

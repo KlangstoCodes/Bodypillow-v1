@@ -336,7 +336,18 @@
      * 4) Push to GitHub and deploy with GitHub Pages
      */
 
-const ASSETS = {
+    const ASSETS = {
+      characterImage: "", // Example: "./assets/nico-robin-pillow.png"
+      backgrounds: {
+        comicStore: "",
+        restaurant: "",
+        bedroomMessy: "",
+        bedroomNeat: "",
+        office: ""
+      }
+    };
+
+ const ASSETS = {
       characterImage: "./assets/nico.jpeg", // Example: "./assets/nico-robin-pillow.png"
       backgrounds: {
         comicStore: "./assets/comicstore.png",
@@ -347,15 +358,6 @@ const ASSETS = {
       }
     };
 
-
-    const STATE = {
-      affection: 0,
-      sceneId: "scene1",
-      lineIndex: 0,
-      awaitingChoice: false,
-      gameOver: false,
-      history: []
-    };
 
     const SPEAKER = "Inner Monologue";
 
@@ -724,7 +726,7 @@ const ASSETS = {
     }
 
     function getCurrentScene() {
-      return SCENES[STATE.sceneId];
+      return STATE.temporaryScene || SCENES[STATE.sceneId];
     }
 
     function getCurrentLine(scene) {
@@ -743,6 +745,7 @@ const ASSETS = {
 
     function choose(option) {
       if (STATE.gameOver) return;
+
       STATE.affection = clampAffection(STATE.affection + (option.score || 0));
       STATE.history.push({
         sceneId: STATE.sceneId,
@@ -750,12 +753,23 @@ const ASSETS = {
         scoreDelta: option.score || 0
       });
 
-      if (option.nextScene === "resolveEnding") {
+      if (option.responseLines && option.responseLines.length) {
+        STATE.pendingSceneId = option.nextScene;
+        STATE.returnSceneTitle = SCENES[STATE.sceneId]?.title || "";
+        STATE.temporaryScene = {
+          title: STATE.returnSceneTitle,
+          setting: SCENES[STATE.sceneId]?.setting || "",
+          backgroundKey: SCENES[STATE.sceneId]?.backgroundKey || "",
+          mood: SCENES[STATE.sceneId]?.mood || "",
+          lines: option.responseLines,
+          ending: false
+        };
+        STATE.lineIndex = 0;
+      } else if (option.nextScene === "resolveEnding") {
         resolveEnding();
       } else {
         STATE.sceneId = option.nextScene;
         STATE.lineIndex = 0;
-        STATE.awaitingChoice = false;
       }
 
       render();
@@ -771,6 +785,18 @@ const ASSETS = {
 
       if (STATE.lineIndex < scene.lines.length) {
         STATE.lineIndex += 1;
+      } else if (STATE.temporaryScene) {
+        const nextScene = STATE.pendingSceneId;
+        STATE.temporaryScene = null;
+        STATE.pendingSceneId = null;
+        STATE.returnSceneTitle = null;
+
+        if (nextScene === "resolveEnding") {
+          resolveEnding();
+        } else {
+          STATE.sceneId = nextScene;
+          STATE.lineIndex = 0;
+        }
       } else if (scene.ending) {
         STATE.gameOver = true;
       } else if (scene.nextScene) {
@@ -788,6 +814,9 @@ const ASSETS = {
       STATE.awaitingChoice = false;
       STATE.gameOver = false;
       STATE.history = [];
+      STATE.pendingSceneId = null;
+      STATE.returnSceneTitle = null;
+      STATE.temporaryScene = null;
       render();
     }
 
